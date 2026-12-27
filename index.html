@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>67.exe — The 2027 Love Protocol</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28C16 28 3 19 3 10C3 5 7 3 11 3C13.5 3 15 5 16 7C17 5 18.5 3 21 3C25 3 29 5 29 10C29 19 16 28 16 28Z' fill='%23ff5cad' stroke='%230d1026' stroke-width='2.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-viewport 60fps fireworks / confetti / floating hearts canvas -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+      <!-- Slim retro OS top bar -->
+      <header class="os-bar">
+        <div class="os-title">
+          <span class="os-dot" aria-hidden="true"></span>
+          <span class="os-name">67.exe</span>
+          <span class="os-sub">the 2027 love protocol</span>
+          <span class="os-tag" id="delegate-tag" hidden>GPU</span>
+        </div>
+
+        <nav class="os-controls" aria-label="Controls">
+          <button id="cam-btn" class="chunky-btn" type="button">Cam: off</button>
+          <button id="snd-btn" class="chunky-btn" type="button">Sound: on</button>
+          <button id="restart-btn" class="chunky-btn btn-accent" type="button">Restart</button>
+        </nav>
+      </header>
+
+      <!-- Main non-scrolling stage -->
+      <main class="stage">
+        <!-- TOP CENTRE: Large mirrored camera frame with animated cat living around its outer edge -->
+        <section class="cam-stage" aria-label="Camera mirror">
+          <div class="cam-outer">
+            <!-- Animated cat canvas wraps OUTSIDE the video border -->
+            <canvas id="cat-canvas" aria-hidden="true"></canvas>
+
+            <!-- Playful masking tape stickers on corners -->
+            <span class="tape tape-tl" aria-hidden="true"></span>
+            <span class="tape tape-tr" aria-hidden="true"></span>
+
+            <!-- Retro monitor bezel -->
+            <div class="cam-window" id="cam-window">
+              <div class="cam-chrome">
+                <span class="win-sq sq-pink"></span>
+                <span class="win-sq sq-gold"></span>
+                <span class="win-sq sq-blue"></span>
+                <span class="cam-label">mirror_feed.cam — stays in your browser</span>
+                <span class="cam-rec" id="cam-rec">OFF</span>
+              </div>
+
+              <div class="cam-viewport" id="cam-viewport">
+                <video id="video" playsinline muted autoplay></video>
+                <canvas id="hands-canvas"></canvas>
+
+                <!-- Camera standby / loading / error overlay -->
+                <div class="cam-status" id="cam-status">
+                  <div class="standby-art" aria-hidden="true">
+                    <span class="pixel-cam-eye"></span>
+                    <span class="pixel-cam-eye"></span>
+                  </div>
+                  <p class="cam-status-title" id="cam-status-title">camera standby</p>
+                  <p class="cam-status-msg" id="cam-status-msg">
+                    frames stay local inside your browser. nothing is uploaded.
+                  </p>
+                  <div class="loader-track" id="loader-track" hidden>
+                    <div class="loader-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BELOW CAMERA: Hints, gesture doodle, and confidence bar -->
+        <section class="meter-strip" id="meter-strip" aria-live="polite">
+          <div class="meter-top">
+            <div class="meter-icon" id="meter-icon"></div>
+            <p class="meter-hint" id="hint-text">Booting 67.exe... press start when ready!</p>
+            <span class="meter-pct" id="meter-pct">0%</span>
+          </div>
+          <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter-bar-wrap">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+        </section>
+
+        <!-- SCENE CONTENT below the meter -->
+        <section class="scene-slot" id="scene-slot"></section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
