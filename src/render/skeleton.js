@@ -171,28 +171,28 @@ export function createSkeletonRenderer() {
         ctx.restore();
       }
 
-      // Draw full 21-landmark hand skeletons with chunky outline + neon core
+      // Draw full 21-landmark hand skeletons — sleek & thin so your real hand stays clear!
       const lineColors = ['#4f86ff', '#c5a8ff'];
-      const accentColor =
-        scene === SCENES.ASK_HEART || scene === SCENES.LOVE
-          ? '#ff8fd0'
-          : scene === SCENES.ASK_BOUQUET || scene === SCENES.BOUQUET
-            ? '#ffd45c'
-            : '#79a8ff';
+      const isHeartScene = scene === SCENES.ASK_HEART || scene === SCENES.LOVE;
+      const isKissScene = scene === SCENES.ASK_KISS || scene === SCENES.KISS;
+      const accentColor = isHeartScene || isKissScene
+        ? '#ff8fd0'
+        : scene === SCENES.ASK_BOUQUET || scene === SCENES.BOUQUET
+          ? '#ffd45c'
+          : '#79a8ff';
 
       for (let hi = 0; hi < mappedHands.length; hi++) {
         const pts = mappedHands[hi];
-        const strokeCol =
-          scene === SCENES.ASK_HEART || scene === SCENES.LOVE
-            ? '#ff8fd0'
-            : lineColors[hi % lineColors.length];
+        const strokeCol = isHeartScene || isKissScene
+          ? '#ff8fd0'
+          : lineColors[hi % lineColors.length];
 
-        // Dark ink outer stroke for crisp contrast over any webcam background
+        // Very subtle thin outer backing for contrast without hiding fingers
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(13, 16, 38, 0.85)';
-        ctx.lineWidth = 6.2;
+        ctx.strokeStyle = 'rgba(13, 16, 38, 0.45)';
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         for (const [i, j] of HAND_CONNECTIONS) {
           ctx.moveTo(pts[i].x, pts[i].y);
@@ -200,9 +200,10 @@ export function createSkeletonRenderer() {
         }
         ctx.stroke();
 
-        // Neon line core
+        // Crisp thin neon line core
         ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = 3.4;
+        ctx.globalAlpha = 0.88;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (const [i, j] of HAND_CONNECTIONS) {
           ctx.moveTo(pts[i].x, pts[i].y);
@@ -210,21 +211,31 @@ export function createSkeletonRenderer() {
         }
         ctx.stroke();
 
-        // All 21 landmark nodes
+        // Tiny delicate 21 landmark dots
+        ctx.globalAlpha = 0.95;
         for (let i = 0; i < pts.length; i++) {
           const isTip = FINGERTIPS.includes(i);
           const isWrist = i === 0;
-          const r = isTip ? 4.6 : isWrist ? 5.0 : 2.9;
+          const r = isTip ? 2.9 : isWrist ? 3.1 : 1.9;
 
           ctx.fillStyle = isTip ? accentColor : isWrist ? '#ffd45c' : '#fff7e8';
-          ctx.strokeStyle = '#0d1026';
-          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = 'rgba(13, 16, 38, 0.7)';
+          ctx.lineWidth = 1.0;
           ctx.beginPath();
           ctx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
         ctx.restore();
+      }
+
+      // Kiss-ready sparkle right on fingertips when hand is near mouth
+      if (isKissScene && gestureState?.meta?.origin) {
+        const kp = landmarkToCanvas(gestureState.meta.origin, videoW, videoH, canvasW, canvasH, true);
+        const pulse = 0.7 + Math.sin(timeSec * 9) * 0.25;
+        drawMiniHeart(ctx, kp.x, kp.y - 8, 7.5 * pulse, '#ff5cad');
+        drawStar(ctx, kp.x + 14, kp.y - 16, 2.8, '#ffd45c', 0.9);
+        drawStar(ctx, kp.x - 14, kp.y - 12, 2.4, '#fff7e8', 0.85);
       }
 
       // Draw bouquet & flower sparkles when holding loose fist / bouquet bloomed

@@ -98,6 +98,28 @@ export function createFxCanvas(canvas) {
     }
   }
 
+  function kissBurst(x = width / 2, y = height * 0.35, count = 32) {
+    const palette = ['#ff5cad', '#ff92c9', '#ffd45c', '#fff7e8', '#c5a8ff'];
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7 + (i % 2 === 0 ? 0 : Math.PI);
+      const spd = 2.0 + Math.random() * 5.2;
+      pushParticle({
+        kind: i % 3 === 0 ? 'star' : 'heart',
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 1.2,
+        gravity: 0.012,
+        size: 8 + Math.random() * 10,
+        rot: (Math.random() - 0.5) * 0.55,
+        vRot: (Math.random() - 0.5) * 0.04,
+        life: 2.2,
+        decay: 0.01,
+        color: palette[i % palette.length],
+      });
+    }
+  }
+
   function drawHeart(x, y, s, color, rot) {
     ctx.save();
     ctx.translate(x, y);
@@ -160,17 +182,18 @@ export function createFxCanvas(canvas) {
           color: palette[Math.floor(Math.random() * palette.length)],
         });
       }
-    } else if (scene === SCENES.LOVE || scene === SCENES.ASK_HEART) {
-      if (Math.random() < (scene === SCENES.LOVE ? 0.28 : 0.08)) {
+    } else if (scene === SCENES.LOVE || scene === SCENES.ASK_HEART || scene === SCENES.ASK_KISS || scene === SCENES.KISS) {
+      const rate = scene === SCENES.KISS ? 0.36 : scene === SCENES.LOVE ? 0.28 : 0.09;
+      if (Math.random() < rate) {
         const palette = ['#ff5cad', '#ff92c9', '#ffd45c', '#c5a8ff'];
         pushParticle({
           kind: 'heart',
           x: Math.random() * width,
           y: height + 16,
-          vx: (Math.random() - 0.5) * 0.65,
-          vy: -1.1 - Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.75,
+          vy: -1.2 - Math.random() * 1.5,
           gravity: 0,
-          size: 7 + Math.random() * 6,
+          size: 7 + Math.random() * 7,
           rot: (Math.random() - 0.5) * 0.35,
           vRot: (Math.random() - 0.5) * 0.018,
           life: 3.4,
@@ -239,6 +262,7 @@ export function createFxCanvas(canvas) {
     firework,
     confettiBurst,
     heartBurst,
+    kissBurst,
     clear() {
       particles.length = 0;
     },

@@ -6,6 +6,7 @@ import {
   createSixSevenDetector,
   createTwoHandHeartDetector,
   createLooseFistDetector,
+  createBlowKissDetector,
 } from './gestures/index.js';
 import { createSkeletonRenderer } from './render/skeleton.js';
 import { createFxCanvas } from './render/fxCanvas.js';
@@ -29,7 +30,6 @@ const camRec = $('cam-rec');
 const camBtn = $('cam-btn');
 const sndBtn = $('snd-btn');
 const restartBtn = $('restart-btn');
-const delegateTag = $('delegate-tag');
 
 const audio = createAudioEngine();
 const fx = createFxCanvas(fxCanvas);
@@ -38,8 +38,9 @@ const cat = createCatMascot(catCanvas, camWindow);
 
 const detectors = {
   sixSeven: createSixSevenDetector(),
-  heart: createTwoHandHeartDetector(TIMINGS.holdMs),
-  fist: createLooseFistDetector(TIMINGS.holdMs),
+  heart: createTwoHandHeartDetector(TIMINGS.heartHoldMs),
+  fist: createLooseFistDetector(TIMINGS.fistHoldMs),
+  kiss: createBlowKissDetector(),
 };
 
 let stream = null;
@@ -118,23 +119,18 @@ const scenes = createSceneManager({
     if (next === SCENES.SIX_SEVEN) detectors.sixSeven.reset();
     if (next === SCENES.ASK_HEART) detectors.heart.reset();
     if (next === SCENES.ASK_BOUQUET) detectors.fist.reset();
+    if (next === SCENES.ASK_KISS) detectors.kiss.reset();
   },
 });
 
 const tracker = createHandTracker({
   onStatus(msg) {
-    showCamOverlay('loading model...', msg, { loading: true });
+    showCamOverlay('getting ready...', msg, { loading: true });
   },
-  onReady(delegate) {
-    delegateTag.hidden = false;
-    delegateTag.textContent = `tracker: ${delegate}`;
-  },
-  onDelegate(delegate) {
-    delegateTag.hidden = false;
-    delegateTag.textContent = `tracker: ${delegate}`;
-  },
+  onReady() {},
+  onDelegate() {},
   onError(msg) {
-    showCamOverlay('hand tracker error', msg, { error: true });
+    showCamOverlay('oops, couldn’t start', msg, { error: true });
   },
   onResults(msg) {
     latestHands = msg.landmarks || [];
@@ -178,6 +174,14 @@ const tracker = createHandTracker({
     } else if (sc === SCENES.BOUQUET) {
       const res = detectors.fist.update(latestHands, now, aspect);
       latestGestureState = res;
+    } else if (sc === SCENES.ASK_KISS) {
+      const res = detectors.kiss.update(latestHands, now, aspect);
+      latestGestureState = res;
+      scenes.setMeter(res.score, res.hint, 'kiss');
+      if (res.triggered) {
+        cooldownUntil = now + 900;
+        scenes.enterKiss(res.meta.origin);
+      }
     }
   },
 });
@@ -199,7 +203,7 @@ async function openCamera() {
   video.srcObject = stream;
   await video.play();
   camBtn.textContent = 'Cam: on';
-  camRec.textContent = 'LIVE';
+  camRec.textContent = 'live';
   camRec.classList.add('live');
   syncHandsCanvasSize();
   hideCamOverlay();
@@ -217,9 +221,9 @@ function stopCamera() {
   skeleton.reset();
   handsCtx.clearRect(0, 0, handsCanvas.width, handsCanvas.height);
   camBtn.textContent = 'Cam: off';
-  camRec.textContent = 'OFF';
+  camRec.textContent = 'off';
   camRec.classList.remove('live');
-  showCamOverlay('camera paused', 'Press "Cam: on" anytime to keep playing.');
+  showCamOverlay('camera paused', 'hit “Cam: on” anytime to jump back in.');
 }
 
 async function startExperience() {
@@ -227,13 +231,13 @@ async function startExperience() {
   try {
     // Load the hand tracking model ONCE in the Web Worker (GPU with CPU fallback)
     if (!tracker.isLoaded()) {
-      showCamOverlay('loading model...', 'Starting MediaPipe hand tracking (once only)...', {
+      showCamOverlay('getting ready...', 'just a sec, warming up the camera magic...', {
         loading: true,
       });
       await tracker.loadOnce();
     }
     if (!stream) {
-      showCamOverlay('opening camera...', 'Waiting for webcam permission...', { loading: true });
+      showCamOverlay('waiting for camera...', 'tap “Allow” so we can see your hands', { loading: true });
       await openCamera();
     }
     if (scenes.getScene() === SCENES.BOOT) {
@@ -289,6 +293,7 @@ restartBtn.addEventListener('click', () => {
   detectors.sixSeven.reset();
   detectors.heart.reset();
   detectors.fist.reset();
+  detectors.kiss.reset();
   skeleton.reset();
   fx.clear();
   if (stream) scenes.enterSixSeven();

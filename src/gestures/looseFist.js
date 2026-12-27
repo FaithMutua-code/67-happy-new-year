@@ -64,8 +64,8 @@ function evaluateLooseFist(hand, aspect = 4 / 3) {
   };
 }
 
-// Loose fist held 1 second grows a ribboned bouquet that continues following the hand.
-export function createLooseFistDetector(holdMs = TIMINGS.holdMs) {
+// Loose fist held briefly (~0.32s) grows a ribboned bouquet that follows the hand.
+export function createLooseFistDetector(holdMs = TIMINGS.fistHoldMs) {
   let heldMs = 0;
   let lastTime = null;
   let validFrames = 0;
@@ -127,10 +127,10 @@ export function createLooseFistDetector(holdMs = TIMINGS.holdMs) {
       if (!bloomed) {
         if (best.isLooseFist) {
           validFrames = Math.min(4, validFrames + 1);
-          if (validFrames >= 2) heldMs = Math.min(holdMs, heldMs + dt);
+          heldMs = Math.min(holdMs, heldMs + dt);
         } else {
           validFrames = Math.max(0, validFrames - 1);
-          heldMs = Math.max(0, heldMs - dt * 1.1);
+          heldMs = Math.max(0, heldMs - dt * 0.85);
         }
       }
 

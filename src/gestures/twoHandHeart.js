@@ -2,8 +2,8 @@ import { clamp01, createSmoother, dist2D, palmSize, sortHandsByX } from './math.
 import { TIMINGS } from '../config.js';
 
 // Two-hand heart: index fingertips touch on top, thumb tips touch below,
-// knuckles curve outward to form a heart silhouette, held for 1 second.
-export function createTwoHandHeartDetector(holdMs = TIMINGS.holdMs) {
+// knuckles curve outward to form a heart silhouette. Snappy near-instant hold (~0.28s).
+export function createTwoHandHeartDetector(holdMs = TIMINGS.heartHoldMs) {
   let heldMs = 0;
   let lastTime = null;
   let validFrames = 0;
@@ -79,14 +79,10 @@ export function createTwoHandHeartDetector(holdMs = TIMINGS.holdMs) {
 
       if (ok) {
         validFrames = Math.min(4, validFrames + 1);
-        // Require 2 consecutive valid frames before filling hold to ignore glitches
-        if (validFrames >= 2) {
-          heldMs = Math.min(holdMs, heldMs + dt);
-        }
+        heldMs = Math.min(holdMs, heldMs + dt);
       } else {
         validFrames = Math.max(0, validFrames - 1);
-        // Gentle decay so minor micro-flickers don't restart from zero
-        heldMs = Math.max(0, heldMs - dt * 1.15);
+        heldMs = Math.max(0, heldMs - dt * 0.9);
       }
 
       const holdRatio = clamp01(heldMs / holdMs);

@@ -119,17 +119,6 @@ body.mode-bouquet {
   text-overflow: ellipsis;
 }
 
-.os-tag {
-  font-family: 'VT323', monospace;
-  font-size: 0.95rem;
-  padding: 1px 7px;
-  background: var(--blue);
-  color: var(--cream);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  transform: rotate(-2deg);
-}
-
 .os-controls {
   display: flex;
   align-items: center;
@@ -825,6 +814,11 @@ body.mode-bouquet {
 
 .bouquet-sticker {
   animation: char-bob 1.2s ease-in-out infinite alternate;
+  flex-shrink: 0;
+}
+
+.kiss-sticker {
+  animation: beat 1.15s ease-in-out infinite;
   flex-shrink: 0;
 }
 

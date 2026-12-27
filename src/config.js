@@ -33,14 +33,17 @@ export const CAPS = {
 };
 
 export const TIMINGS = {
-  cooldownMs: 1400,
+  cooldownMs: 1200,
   sixToSevenMs: 3200,
   sevenToUnlockMs: 6400,
   unlockToPartyMs: 9600,
   partyToWaitMs: 16200,
   waitToAskHeartMs: 19200,
-  loveToBouquetPromptMs: 6000, // Prompt bouquet 6s after love scene
-  holdMs: 1000,                // Hold 1 second for heart & loose fist
+  loveToBouquetPromptMs: 6000,   // Prompt bouquet 6s after love scene
+  bouquetToKissPromptMs: 4200,   // Prompt blow-a-kiss ~4.2s after bouquet blooms
+  heartHoldMs: 280,              // Snappy near-instant heart hold
+  fistHoldMs: 320,               // Snappy loose-fist bloom hold
+  holdMs: 300,
 };
 
 export const SCENES = {
@@ -55,4 +58,6 @@ export const SCENES = {
   LOVE: 'love',
   ASK_BOUQUET: 'ask_bouquet',
   BOUQUET: 'bouquet',
+  ASK_KISS: 'ask_kiss',
+  KISS: 'kiss',
 };

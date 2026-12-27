@@ -275,9 +275,10 @@ export function createCatMascot(canvas, frameEl) {
 
     // Decide reactive mood
     let mood = mode;
-    if (scene === SCENES.LOVE || (scene === SCENES.ASK_HEART && gestureState?.meta?.forming)) {
+    if (scene === SCENES.LOVE || scene === SCENES.KISS || (scene === SCENES.ASK_HEART && gestureState?.meta?.forming)) {
       mood = 'purr';
-    } else if (scene === SCENES.BOUQUET || (scene === SCENES.ASK_BOUQUET && (gestureState?.meta?.bloom || 0) > 0.25)) {
+      if (scene === SCENES.KISS && Math.random() < 0.06) triggerHop(4.8);
+    } else if (scene === SCENES.BOUQUET || scene === SCENES.ASK_KISS || (scene === SCENES.ASK_BOUQUET && (gestureState?.meta?.bloom || 0) > 0.25)) {
       mood = 'sniff';
     } else if (scene === SCENES.SIX_SEVEN) {
       mood = 'hop';

@@ -4,6 +4,7 @@ import {
   createSixSevenDetector,
   createTwoHandHeartDetector,
   createLooseFistDetector,
+  createBlowKissDetector,
 } from '../src/gestures/index.js';
 
 // Helper to synthesize a plausible 21-landmark hand in normalized coords.
@@ -187,4 +188,20 @@ test('looseFist rejects open palm and blooms after 1s hold', () => {
     if (res.triggered || res.bloomed) bloomed = true;
   }
   assert.equal(bloomed, true, 'loose fist held 1s should bloom bouquet');
+});
+
+test('blowKiss arms near lips and triggers when swept outward toward camera', () => {
+  const det = createBlowKissDetector();
+  // Step 1: hand held near mouth area (upper-center)
+  const r1 = det.update([makeLooseFist(0.5, 0.42, 0.14)], 100);
+  assert.equal(r1.triggered, false);
+  assert.equal(r1.meta.armed, true);
+
+  // Step 2: still right at mouth, shouldn't trigger yet
+  const r2 = det.update([makeLooseFist(0.505, 0.425, 0.142)], 200);
+  assert.equal(r2.triggered, false);
+
+  // Step 3: push hand open & outward away from mouth toward camera
+  const r3 = det.update([makeOpenPalm(0.58, 0.38, 0.19)], 350);
+  assert.equal(r3.triggered, true, 'opening & pushing hand out from lips should blow kiss');
 });

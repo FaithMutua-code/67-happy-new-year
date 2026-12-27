@@ -4,6 +4,7 @@ import {
   trophyStickerSVG,
   heartStickerSVG,
   bouquetStickerSVG,
+  kissStickerSVG,
   handIconHintSVG,
 } from '../render/stickers.js';
 
@@ -105,13 +106,12 @@ export function createSceneManager({
     );
 
     typeBootLines([
-      'BOOTING 67.EXE...',
-      'SYSTEM STATUS: ONLINE',
+      '67.EXE',
       'CAMERA: WAITING FOR PERMISSION',
-      'YEAR: 2026 // LOVE PROTOCOL READY',
-      'AWAITING GESTURE INPUT...',
+      'YEAR: 2026',
+      'READY FOR YOUR 6-7...',
     ]);
-    setMeter(0, 'Hit “Allow webcam & start” — frames stay in your browser.', 'six_seven');
+    setMeter(0, 'tap “Allow webcam & start” when you’re ready', 'six_seven');
 
     const btn = document.getElementById('start-btn');
     if (btn) btn.onclick = () => onStartCamera?.();
@@ -134,10 +134,10 @@ export function createSceneManager({
           <span class="pip" id="pip-3"></span>
         </div>
       </div>
-      <div class="prompt-sticker gold">Show me your 6–7. — bounce both hands 3× to unlock 2027!</div>
+      <div class="prompt-sticker gold">Show me your 6–7. bounce both hands 3×</div>
       `
     );
-    setMeter(0, '0/2 hands seen — hold both palms up in front of the camera', 'six_seven');
+    setMeter(0, '0/2 hands — lift both palms up', 'six_seven');
   }
 
   function updateBouncePills(meta) {
@@ -204,8 +204,8 @@ export function createSceneManager({
         <div class="unlock-banner">
           ${trophyStickerSVG()}
           <div>
-            <div class="unlock-kicker">achievement unlocked</div>
-            <div class="unlock-title">Survived 2026 — Welcome to 2027!</div>
+            <div class="unlock-kicker">new chapter unlocked</div>
+            <div class="unlock-title">Goodbye 2026, hey 2027!</div>
           </div>
         </div>
         `
@@ -248,12 +248,12 @@ export function createSceneManager({
           ${heartStickerSVG(56)}
           <div style="text-align:left;">
             <h2 class="scene-quote" style="font-size:clamp(1.35rem,2.7vw,1.85rem);">Can you send some love?</h2>
-            <p class="scene-sub">Make a heart with your hands — hold it for 1 second!</p>
+            <p class="scene-sub">Make a heart with your hands.</p>
           </div>
         </div>
         `
       );
-      setMeter(0, 'Show both hands to make a heart', 'heart');
+      setMeter(0, 'bring both hands up to make a heart', 'heart');
     });
   }
 
@@ -289,9 +289,9 @@ export function createSceneManager({
         SCENES.ASK_BOUQUET,
         `
         <div class="heart-ask-row">
-          ${bouquetStickerSVG(56)}
+          ${bouquetStickerSVG(58)}
           <div style="text-align:left;">
-            <div class="prompt-sticker gold" style="margin-bottom:5px;">one little gift before you go</div>
+            <div class="prompt-sticker gold" style="margin-bottom:5px;">one little gift</div>
             <h2 class="scene-quote" style="font-size:clamp(1.2rem,2.4vw,1.65rem);">
               Hold out your hand like you’re holding something.
             </h2>
@@ -300,7 +300,7 @@ export function createSceneManager({
         `,
         'mode-bouquet'
       );
-      setMeter(0, 'Make a loose fist & hold 1 second to grow a bouquet', 'fist');
+      setMeter(0, 'cup your hand softly like holding flowers', 'fist');
     });
   }
 
@@ -312,18 +312,64 @@ export function createSceneManager({
       SCENES.BOUQUET,
       `
       <div class="bouquet-row">
-        ${bouquetStickerSVG(62)}
+        ${bouquetStickerSVG(66)}
         <div style="text-align:left;">
           <h2 class="scene-quote" style="font-size:clamp(1.35rem,2.8vw,2rem);">
             These are for you. Happy 2027!
           </h2>
-          <p class="note-scribble">// move your hand around — the bouquet follows you!</p>
+          <p class="note-scribble">move your hand around — they’ll follow you</p>
         </div>
       </div>
       `,
       'mode-bouquet'
     );
-    setMeter(1, 'Flowers for you! Move your hand around to wave them', 'fist');
+    setMeter(1, 'these are for you — move your hand around!', 'fist');
+
+    // Scene 8: Blow a kiss after the flowers!
+    later(TIMINGS.bouquetToKissPromptMs, () => {
+      setScene(
+        SCENES.ASK_KISS,
+        `
+        <div class="heart-ask-row">
+          ${kissStickerSVG(68)}
+          <div style="text-align:left;">
+            <div class="prompt-sticker pink" style="margin-bottom:5px;">one last thing</div>
+            <h2 class="scene-quote" style="font-size:clamp(1.25rem,2.6vw,1.8rem);">
+              Blow them a kiss!
+            </h2>
+            <p class="scene-sub">Bring one hand to your lips, then open it out toward the camera.</p>
+          </div>
+        </div>
+        `,
+        'mode-love'
+      );
+      setMeter(0, 'bring one hand up near your lips', 'kiss');
+    });
+  }
+
+  function enterKiss(originNorm) {
+    clearTimers();
+    audio.kissWhoosh();
+    const bx = originNorm ? window.innerWidth * (0.3 + (1 - originNorm.x) * 0.4) : window.innerWidth / 2;
+    const by = originNorm ? window.innerHeight * (0.18 + originNorm.y * 0.32) : window.innerHeight * 0.32;
+    fx.kissBurst(bx, by, 38);
+    cat.triggerHop(6.2);
+    setScene(
+      SCENES.KISS,
+      `
+      <div class="bouquet-row">
+        ${kissStickerSVG(82)}
+        <div style="text-align:left;">
+          <h2 class="love-headline" style="font-size:clamp(1.6rem,3.4vw,2.4rem);">
+            MWAH! Happy 2027!
+          </h2>
+          <p class="love-wish">sending you the biggest kiss for the new year.</p>
+        </div>
+      </div>
+      `,
+      'mode-love'
+    );
+    setMeter(1, 'sent with love — happy 2027!', 'kiss');
   }
 
   return {
@@ -333,6 +379,7 @@ export function createSceneManager({
     runTransitionSequence,
     enterLove,
     enterBouquet,
+    enterKiss,
     updateBouncePills,
     setMeter,
     getHeart3DTarget: () => (heart3dCanvas && heart3dCtx ? { canvas: heart3dCanvas, ctx: heart3dCtx } : null),

@@ -51,18 +51,18 @@ async function initModel(config) {
     maxHands = config.maxHands || 2;
     const wasmPath = config.wasmPath || '/wasm';
 
-    self.postMessage({ type: 'status', message: 'Loading hand tracking runtime...' });
+    self.postMessage({ type: 'status', message: 'getting things ready...' });
     const { FilesetResolver } = ensureLibrary();
     visionFiles = await FilesetResolver.forVisionTasks(wasmPath);
 
-    self.postMessage({ type: 'status', message: 'Loading hand model (GPU)...' });
+    self.postMessage({ type: 'status', message: 'almost there...' });
     try {
       handLandmarker = await createWithDelegate('GPU');
       activeDelegate = 'GPU';
     } catch (gpuErr) {
       self.postMessage({
         type: 'status',
-        message: 'GPU unavailable — switching to CPU fallback...',
+        message: 'almost there...',
       });
       console.warn('[handWorker] GPU delegate failed, falling back to CPU:', gpuErr);
       handLandmarker = await createWithDelegate('CPU');

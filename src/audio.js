@@ -128,5 +128,33 @@ export function createAudioEngine() {
     catPurr() {
       tone(92, 0, 0.28, 'sawtooth', 0.012, 82);
     },
+
+    kissWhoosh() {
+      // Soft breathy whoosh + cute little kiss pop + warm chime
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const len = Math.floor(c.sampleRate * 0.2);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.6;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, now);
+      filter.frequency.exponentialRampToValueAtTime(600, now + 0.19);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      src.connect(filter).connect(g).connect(c.destination);
+      src.start(now);
+
+      tone(660, 0.02, 0.09, 'sine', 0.08, 1240);
+      tone(783.99, 0.14, 0.42, 'sine', 0.065);
+      tone(1046.5, 0.24, 0.56, 'triangle', 0.06);
+    },
   };
 }
