@@ -5,8 +5,6 @@ import { createHandTracker } from './tracking/handTracker.js';
 import {
   createSixSevenDetector,
   createTwoHandHeartDetector,
-  createLooseFistDetector,
-  createBlowKissDetector,
 } from './gestures/index.js';
 import { createSkeletonRenderer } from './render/skeleton.js';
 import { createFxCanvas } from './render/fxCanvas.js';
@@ -27,9 +25,20 @@ const camStatusTitle = $('cam-status-title');
 const camStatusMsg = $('cam-status-msg');
 const loaderTrack = $('loader-track');
 const camRec = $('cam-rec');
+const meterStrip = $('meter-strip');
+const guideBtn = $('guide-btn');
 const camBtn = $('cam-btn');
 const sndBtn = $('snd-btn');
 const restartBtn = $('restart-btn');
+
+let guideVisible = false;
+function setGuideVisible(next) {
+  guideVisible = Boolean(next);
+  meterStrip.hidden = !guideVisible;
+  document.body.classList.toggle('guide-on', guideVisible);
+  guideBtn.textContent = guideVisible ? 'Guide: on' : 'Guide: off';
+  handleResize();
+}
 
 const audio = createAudioEngine();
 const fx = createFxCanvas(fxCanvas);
@@ -39,8 +48,6 @@ const cat = createCatMascot(catCanvas, camWindow);
 const detectors = {
   sixSeven: createSixSevenDetector(),
   heart: createTwoHandHeartDetector(TIMINGS.heartHoldMs),
-  fist: createLooseFistDetector(TIMINGS.fistHoldMs),
-  kiss: createBlowKissDetector(),
 };
 
 let stream = null;
@@ -118,8 +125,6 @@ const scenes = createSceneManager({
     latestGestureState = null;
     if (next === SCENES.SIX_SEVEN) detectors.sixSeven.reset();
     if (next === SCENES.ASK_HEART) detectors.heart.reset();
-    if (next === SCENES.ASK_BOUQUET) detectors.fist.reset();
-    if (next === SCENES.ASK_KISS) detectors.kiss.reset();
   },
 });
 
@@ -162,25 +167,6 @@ const tracker = createHandTracker({
       if (res.triggered) {
         cooldownUntil = now + TIMINGS.cooldownMs;
         scenes.enterLove();
-      }
-    } else if (sc === SCENES.ASK_BOUQUET) {
-      const res = detectors.fist.update(latestHands, now, aspect);
-      latestGestureState = res;
-      scenes.setMeter(res.score, res.hint, 'fist');
-      if (res.triggered) {
-        cooldownUntil = now + 500;
-        scenes.enterBouquet();
-      }
-    } else if (sc === SCENES.BOUQUET) {
-      const res = detectors.fist.update(latestHands, now, aspect);
-      latestGestureState = res;
-    } else if (sc === SCENES.ASK_KISS) {
-      const res = detectors.kiss.update(latestHands, now, aspect);
-      latestGestureState = res;
-      scenes.setMeter(res.score, res.hint, 'kiss');
-      if (res.triggered) {
-        cooldownUntil = now + 900;
-        scenes.enterKiss(res.meta.origin);
       }
     }
   },
@@ -271,6 +257,16 @@ function handleResize() {
 
 window.addEventListener('resize', handleResize);
 
+guideBtn.addEventListener('click', () => {
+  setGuideVisible(!guideVisible);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'h' || e.key === 'H') {
+    setGuideVisible(!guideVisible);
+  }
+});
+
 camBtn.addEventListener('click', async () => {
   audio.unlock();
   if (stream) {
@@ -292,8 +288,6 @@ restartBtn.addEventListener('click', () => {
   latestGestureState = null;
   detectors.sixSeven.reset();
   detectors.heart.reset();
-  detectors.fist.reset();
-  detectors.kiss.reset();
   skeleton.reset();
   fx.clear();
   if (stream) scenes.enterSixSeven();
@@ -311,7 +305,7 @@ function frame(now) {
     tracker.maybeProcessFrame(video, now);
   }
 
-  // Draw hand skeleton, trails, heart links, bouquet & flower sparkles at 60fps
+  // Draw hand skeleton, trails, and heart links at 60fps
   const vpRect = handsCanvas.getBoundingClientRect();
   if (vpRect.width > 0 && vpRect.height > 0) {
     skeleton.render(
@@ -329,10 +323,7 @@ function frame(now) {
 
   // Animated cat around the outer camera frame border
   const handFocus = stream ? skeleton.getMirroredHandFocus() : null;
-  const bouquetPx = skeleton.getBouquetAnchor();
-  const bouquetNorm =
-    bouquetPx && vpRect.width > 0 ? { x: bouquetPx.x / vpRect.width, y: bouquetPx.y / vpRect.height } : null;
-  cat.render(sc, latestGestureState, handFocus, bouquetNorm, timeSec);
+  cat.render(sc, latestGestureState, handFocus, timeSec);
 
   // Full-viewport capped FX canvas (stars, fireworks, confetti, floating hearts)
   fx.render(sc, timeSec, () => audio.fireworkPop());

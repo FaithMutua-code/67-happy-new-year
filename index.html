@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=VT323&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=VT323&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -30,6 +30,7 @@
         </div>
 
         <nav class="os-controls" aria-label="Controls">
+          <button id="guide-btn" class="chunky-btn" type="button" title="Toggle gesture hints (H)">Guide: off</button>
           <button id="cam-btn" class="chunky-btn" type="button">Cam: off</button>
           <button id="snd-btn" class="chunky-btn" type="button">Sound: on</button>
           <button id="restart-btn" class="chunky-btn btn-accent" type="button">Restart</button>
@@ -38,6 +39,21 @@
 
       <!-- Main non-scrolling stage -->
       <main class="stage">
+        <!-- Subtle handmade margin doodles on wide screens -->
+        <div class="margin-doodle doodle-left" aria-hidden="true">
+          <svg viewBox="0 0 90 120" width="84" height="112">
+            <path d="M18 28 L22 14 L26 28 L40 32 L26 36 L22 50 L18 36 L4 32 Z" fill="none" stroke="#f4cc6a" stroke-width="2.4" stroke-linejoin="round" opacity="0.55"/>
+            <path d="M56 76 C44 68 38 62 40 54 C42 48 49 48 56 56 C63 48 70 48 72 54 C74 62 68 68 56 76 Z" fill="none" stroke="#f0a1c4" stroke-width="2.2" stroke-linejoin="round" opacity="0.5"/>
+            <text x="14" y="102" font-family="Caveat, cursive" font-size="20" fill="#c3aff0" opacity="0.55" transform="rotate(-7 14 102)">nye 2026</text>
+          </svg>
+        </div>
+        <div class="margin-doodle doodle-right" aria-hidden="true">
+          <svg viewBox="0 0 96 120" width="88" height="112">
+            <circle cx="52" cy="30" r="14" fill="none" stroke="#7aa3f5" stroke-width="2.2" stroke-dasharray="4 4" opacity="0.45"/>
+            <path d="M64 78 L67 68 L70 78 L80 81 L70 84 L67 94 L64 84 L54 81 Z" fill="none" stroke="#f0a1c4" stroke-width="2.2" stroke-linejoin="round" opacity="0.5"/>
+            <text x="10" y="64" font-family="Caveat, cursive" font-size="22" fill="#f4cc6a" opacity="0.58" transform="rotate(6 10 64)">see u in 27</text>
+          </svg>
+        </div>
         <!-- TOP CENTRE: Large mirrored camera frame with animated cat living around its outer edge -->
         <section class="cam-stage" aria-label="Camera mirror">
           <div class="cam-outer">
@@ -62,6 +78,16 @@
                 <video id="video" playsinline muted autoplay></video>
                 <canvas id="hands-canvas"></canvas>
 
+                <!-- Fake camcorder midnight stamp (always scripted for pre-recording) -->
+                <div class="cam-osd" id="cam-osd" aria-hidden="true">
+                  <span class="osd-rec"><i class="osd-dot"></i>REC</span>
+                  <span class="osd-date" id="osd-date">DEC 31, 2026</span>
+                  <span class="osd-time" id="osd-time">23:59:55</span>
+                </div>
+
+                <!-- Soft warm camera flash when the heart triggers -->
+                <div class="cam-flash" id="cam-flash" aria-hidden="true"></div>
+
                 <!-- Camera standby / loading / error overlay -->
                 <div class="cam-status" id="cam-status">
                   <div class="standby-art" aria-hidden="true">
@@ -81,8 +107,8 @@
           </div>
         </section>
 
-        <!-- BELOW CAMERA: Hints, gesture doodle, and confidence bar -->
-        <section class="meter-strip" id="meter-strip" aria-live="polite">
+        <!-- Optional hint bar (hidden by default so recordings stay clean; toggle with Guide or H) -->
+        <section class="meter-strip" id="meter-strip" aria-live="polite" hidden>
           <div class="meter-top">
             <div class="meter-icon" id="meter-icon"></div>
             <p class="meter-hint" id="hint-text">hit start whenever you’re ready!</p>

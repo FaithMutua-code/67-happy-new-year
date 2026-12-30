@@ -1,7 +1,7 @@
 import { CAPS, SCENES } from '../config.js';
 
 // Capped 60fps background canvas FX:
-// subtle pixel stars, retro fireworks, tilted confetti, and floating hand-drawn hearts.
+// subtle pixel stars, retro fireworks, tilted confetti, and floating hearts.
 export function createFxCanvas(canvas) {
   const ctx = canvas.getContext('2d', { alpha: true });
   const particles = [];
@@ -98,28 +98,6 @@ export function createFxCanvas(canvas) {
     }
   }
 
-  function kissBurst(x = width / 2, y = height * 0.35, count = 32) {
-    const palette = ['#ff5cad', '#ff92c9', '#ffd45c', '#fff7e8', '#c5a8ff'];
-    for (let i = 0; i < count; i++) {
-      const a = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7 + (i % 2 === 0 ? 0 : Math.PI);
-      const spd = 2.0 + Math.random() * 5.2;
-      pushParticle({
-        kind: i % 3 === 0 ? 'star' : 'heart',
-        x,
-        y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 1.2,
-        gravity: 0.012,
-        size: 8 + Math.random() * 10,
-        rot: (Math.random() - 0.5) * 0.55,
-        vRot: (Math.random() - 0.5) * 0.04,
-        life: 2.2,
-        decay: 0.01,
-        color: palette[i % palette.length],
-      });
-    }
-  }
-
   function drawHeart(x, y, s, color, rot) {
     ctx.save();
     ctx.translate(x, y);
@@ -182,15 +160,14 @@ export function createFxCanvas(canvas) {
           color: palette[Math.floor(Math.random() * palette.length)],
         });
       }
-    } else if (scene === SCENES.LOVE || scene === SCENES.ASK_HEART || scene === SCENES.ASK_KISS || scene === SCENES.KISS) {
-      const rate = scene === SCENES.KISS ? 0.36 : scene === SCENES.LOVE ? 0.28 : 0.09;
-      if (Math.random() < rate) {
+    } else if (scene === SCENES.LOVE || scene === SCENES.ASK_HEART) {
+      if (Math.random() < (scene === SCENES.LOVE ? 0.28 : 0.09)) {
         const palette = ['#ff5cad', '#ff92c9', '#ffd45c', '#c5a8ff'];
         pushParticle({
           kind: 'heart',
           x: Math.random() * width,
           y: height + 16,
-          vx: (Math.random() - 0.5) * 0.75,
+          vx: (Math.random() - 0.5) * 0.7,
           vy: -1.2 - Math.random() * 1.5,
           gravity: 0,
           size: 7 + Math.random() * 7,
@@ -199,23 +176,6 @@ export function createFxCanvas(canvas) {
           life: 3.4,
           decay: 0.009,
           color: palette[Math.floor(Math.random() * palette.length)],
-        });
-      }
-    } else if (scene === SCENES.BOUQUET) {
-      if (Math.random() < 0.16) {
-        pushParticle({
-          kind: 'star',
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: -0.45 - Math.random() * 0.4,
-          gravity: 0,
-          size: 2.6 + Math.random() * 2,
-          rot: 0,
-          vRot: 0,
-          life: 1.5,
-          decay: 0.018,
-          color: Math.random() < 0.5 ? '#ffd45c' : '#ff92c9',
         });
       }
     }
@@ -262,7 +222,6 @@ export function createFxCanvas(canvas) {
     firework,
     confettiBurst,
     heartBurst,
-    kissBurst,
     clear() {
       particles.length = 0;
     },

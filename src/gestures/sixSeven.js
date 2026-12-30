@@ -1,8 +1,8 @@
 import { clamp01, createSmoother, palmSize, palmUpOpenness } from './math.js';
 
-const TARGET_SWAPS = 3;
+const TARGET_SWAPS = 2;
 const WINDOW_MS = 3800;
-const DROPOUT_GRACE_MS = 380;
+const DROPOUT_GRACE_MS = 450;
 
 // 6-7 gesture: both hands roughly open/palms up, moving alternately up and down like a scale.
 // Tuned for real front-facing webcams where palm-up fingers foreshorten toward the lens
@@ -66,8 +66,8 @@ export function createSixSevenDetector() {
         prevRightY = null;
         lastHint =
           count === 1
-            ? '1/2 hands seen — bring your other hand into view too!'
-            : '0/2 hands seen — hold both palms up in front of the camera';
+            ? '1 hand in view — bring up the other one'
+            : 'both hands up, palms facing up';
         return {
           score: s,
           triggered: false,
@@ -158,17 +158,17 @@ export function createSixSevenDetector() {
       // Trigger immediately once 3 real alternating bounces with both hands moving happen
       const triggered = swaps >= TARGET_SWAPS && bothMoving && notPointingDown;
 
-      let hint = '2/2 hands! Move one UP, the other DOWN, then switch (6–7!)';
+      let hint = 'bounce both hands in turns (0/2)';
       if (!notPointingDown) {
-        hint = '2/2 hands — turn your palms slightly upward & open';
+        hint = 'turn both palms slightly up';
       } else if (swaps === 0 && !bothMoving) {
-        hint = '2/2 hands! Bounce both palms up & down in turns (0/3)';
+        hint = 'move one up, one down, then switch (0/2)';
       } else if (!bothMoving) {
-        hint = 'Move BOTH hands — bounce the other one too!';
+        hint = 'move both hands, not just one';
       } else if (swaps === 1) {
-        hint = 'Nice 6–7! Keep bouncing in turns (1/3)';
+        hint = 'one more bounce (1/2)';
       } else if (swaps >= 2) {
-        hint = 'Yes!! One more bounce to unlock 2027! (2/3)';
+        hint = 'got it.';
       }
       lastHint = hint;
 

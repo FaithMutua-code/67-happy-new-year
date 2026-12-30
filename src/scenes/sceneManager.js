@@ -1,10 +1,8 @@
-import { SCENES, TIMINGS } from '../config.js';
+import { SCENES, TIMINGS, SENDER_NAME } from '../config.js';
 import {
   goldenCharSVG,
   trophyStickerSVG,
   heartStickerSVG,
-  bouquetStickerSVG,
-  kissStickerSVG,
   handIconHintSVG,
 } from '../render/stickers.js';
 
@@ -80,10 +78,27 @@ export function createSceneManager({
     });
   }
 
+  function setOsd(dateStr, timeStr) {
+    const d = document.getElementById('osd-date');
+    const t = document.getElementById('osd-time');
+    if (d) d.textContent = dateStr;
+    if (t) t.textContent = timeStr;
+  }
+
+  function triggerFlash() {
+    const el = document.getElementById('cam-flash');
+    if (!el) return;
+    el.classList.remove('pop');
+    // Force reflow so rapid replays re-trigger cleanly
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
   function enterBoot() {
     clearTimers();
     fx.clear();
     skeleton.reset();
+    setOsd('DEC 31, 2026', '23:59:55');
     const camLive = hasCamera();
 
     if (camLive) {
@@ -100,18 +115,16 @@ export function createSceneManager({
       </div>
       <div class="boot-row" style="gap: 12px;">
         <button id="start-btn" class="chunky-btn btn-primary" type="button">Allow webcam &amp; start</button>
-        <div class="prompt-sticker">Show me your 6–7.</div>
       </div>
       `
     );
 
     typeBootLines([
-      '67.EXE',
-      'CAMERA: WAITING FOR PERMISSION',
-      'YEAR: 2026',
-      'READY FOR YOUR 6-7...',
+      '67.exe',
+      'year: 2026',
+      'waiting for camera...',
     ]);
-    setMeter(0, 'tap “Allow webcam & start” when you’re ready', 'six_seven');
+    setMeter(0, 'allow the camera whenever you’re ready', 'six_seven');
 
     const btn = document.getElementById('start-btn');
     if (btn) btn.onclick = () => onStartCamera?.();
@@ -119,6 +132,7 @@ export function createSceneManager({
 
   function enterSixSeven() {
     clearTimers();
+    setOsd('DEC 31, 2026', '23:59:55');
     setScene(
       SCENES.SIX_SEVEN,
       `
@@ -131,13 +145,11 @@ export function createSceneManager({
         <div class="bounce-pips" aria-label="Bounce progress">
           <span class="pip" id="pip-1"></span>
           <span class="pip" id="pip-2"></span>
-          <span class="pip" id="pip-3"></span>
         </div>
       </div>
-      <div class="prompt-sticker gold">Show me your 6–7. bounce both hands 3×</div>
       `
     );
-    setMeter(0, '0/2 hands — lift both palms up', 'six_seven');
+    setMeter(0, 'both hands up, palms facing up', 'six_seven');
   }
 
   function updateBouncePills(meta) {
@@ -148,7 +160,7 @@ export function createSceneManager({
       p7.classList.toggle('active', Boolean(meta.rightUp));
     }
     const swaps = meta?.swaps || 0;
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 2; i++) {
       const pip = document.getElementById(`pip-${i}`);
       if (pip) pip.classList.toggle('lit', swaps >= i);
     }
@@ -160,40 +172,42 @@ export function createSceneManager({
     audio.byeSix();
 
     // 3a. Cute golden 6
+    setOsd('DEC 31, 2026', '23:59:56');
     setScene(
       SCENES.SHOW_SIX,
       `
       <div class="char-row">
         ${goldenCharSVG(6)}
         <div>
-          <div class="prompt-sticker gold" style="margin-bottom:8px;">2026 says:</div>
-          <h2 class="scene-quote">“Thanks for the memories!”</h2>
+          <div class="prompt-sticker gold" style="margin-bottom:8px;">2026:</div>
+          <h2 class="scene-quote">thanks for the memories.</h2>
         </div>
       </div>
       `
     );
-    setMeter(1, 'Bye 2026... thanks for everything!', '');
+    setMeter(1, 'bye 2026.', '');
 
     // 3b. Cute golden 7
     later(TIMINGS.sixToSevenMs, () => {
       audio.hiSeven();
       cat.triggerHop(6);
+      setOsd('DEC 31, 2026', '23:59:57');
       setScene(
         SCENES.SHOW_SEVEN,
         `
         <div class="char-row">
           ${goldenCharSVG(7)}
           <div>
-            <div class="prompt-sticker lav" style="margin-bottom:8px;">2027 says:</div>
-            <h2 class="scene-quote">“Your next chapter starts now!”</h2>
+            <div class="prompt-sticker lav" style="margin-bottom:8px;">2027:</div>
+            <h2 class="scene-quote">your turn now.</h2>
           </div>
         </div>
         `
       );
-      setMeter(1, 'Hello 2027... let’s make it a good one!', '');
+      setMeter(1, 'hey 2027.', '');
     });
 
-    // 3c. 2026 -> 2027 Achievement Unlocked
+    // 3c. 2026 -> 2027 Achievement Unlocked (cat puts on party hat!)
     later(TIMINGS.sevenToUnlockMs, () => {
       audio.achievement();
       fx.confettiBurst(window.innerWidth / 2, window.innerHeight * 0.45, 58);
@@ -204,62 +218,90 @@ export function createSceneManager({
         <div class="unlock-banner">
           ${trophyStickerSVG()}
           <div>
-            <div class="unlock-kicker">new chapter unlocked</div>
-            <div class="unlock-title">Goodbye 2026, hey 2027!</div>
+            <div class="unlock-kicker">unlocked</div>
+            <div class="unlock-title">made it to 2027.</div>
           </div>
         </div>
         `
       );
-      setMeter(1, 'Achievement unlocked: new year!', '');
+      setMeter(1, 'made it.', '');
     });
 
-    // 4. Happy New Year 2027 party
-    later(TIMINGS.unlockToPartyMs, () => {
+    // 3d. Punchy 3... 2... 1... countdown synced to fake midnight camcorder clock!
+    const tBase = TIMINGS.unlockToCountdownMs;
+    const step = TIMINGS.countdownStepMs;
+
+    later(tBase, () => {
+      audio.countdownTick(3);
+      setOsd('DEC 31, 2026', '23:59:57');
+      setScene(SCENES.COUNTDOWN, `<div class="countdown-num">3</div>`);
+    });
+    later(tBase + step, () => {
+      audio.countdownTick(2);
+      setOsd('DEC 31, 2026', '23:59:58');
+      setScene(SCENES.COUNTDOWN, `<div class="countdown-num">2</div>`);
+    });
+    later(tBase + step * 2, () => {
+      audio.countdownTick(1);
+      setOsd('DEC 31, 2026', '23:59:59');
+      setScene(SCENES.COUNTDOWN, `<div class="countdown-num">1</div>`);
+    });
+
+    // 4. MIDNIGHT! JAN 1, 2027 00:00:00 — Happy New Year 2027 party
+    const tParty = tBase + step * 3;
+    later(tParty, () => {
+      setOsd('JAN 1, 2027', '00:00:00');
+      audio.midnightChime();
       audio.partyFanfare();
+      cat.triggerHop(6.8);
       fx.firework(window.innerWidth * 0.25, window.innerHeight * 0.26);
       fx.firework(window.innerWidth * 0.75, window.innerHeight * 0.26);
-      fx.confettiBurst(window.innerWidth / 2, window.innerHeight * 0.35, 52);
+      fx.confettiBurst(window.innerWidth / 2, window.innerHeight * 0.35, 58);
       setScene(
         SCENES.PARTY,
         `
-        <div class="big-year year-party">HAPPY NEW YEAR 2027!</div>
-        <div class="prompt-sticker pink">New year. New memories. New possibilities.</div>
+        <div class="big-year year-party">happy 2027.</div>
+        <div class="prompt-sticker pink">new year. good people. more memories.</div>
         `
       );
       setMeter(1, 'Happy 2027!! Watch the fireworks!', '');
     });
 
     // 5a. Wait... one more thing
-    later(TIMINGS.partyToWaitMs, () => {
+    const tWait = tParty + TIMINGS.partyDurationMs;
+    later(tWait, () => {
       audio.waitChord();
       setScene(
         SCENES.WAIT,
-        `<div class="wait-stamp">WAIT... ONE MORE THING.</div>`
+        `<div class="wait-stamp">wait — one more thing.</div>`
       );
       setMeter(0, 'Hold on... one tiny request...', '');
     });
 
     // 5b. Ask for two-hand heart
-    later(TIMINGS.waitToAskHeartMs, () => {
+    later(tWait + TIMINGS.waitDurationMs, () => {
       setScene(
         SCENES.ASK_HEART,
         `
         <div class="heart-ask-row">
           ${heartStickerSVG(56)}
           <div style="text-align:left;">
-            <h2 class="scene-quote" style="font-size:clamp(1.35rem,2.7vw,1.85rem);">Can you send some love?</h2>
-            <p class="scene-sub">Make a heart with your hands.</p>
+            <h2 class="scene-quote" style="font-size:clamp(1.35rem,2.7vw,1.85rem);">can you send some love?</h2>
           </div>
         </div>
         `
       );
-      setMeter(0, 'bring both hands up to make a heart', 'heart');
+      setMeter(0, 'hands together for a heart', 'heart');
     });
   }
 
   function enterLove() {
     clearTimers();
+    setOsd('JAN 1, 2027', '00:00:00');
+    triggerFlash();
+    audio.shutterClick();
     audio.heartLove();
+    cat.triggerHop(5.8);
     fx.heartBurst(window.innerWidth / 2, window.innerHeight * 0.42, 34);
     setScene(
       SCENES.LOVE,
@@ -267,109 +309,22 @@ export function createSceneManager({
       <div class="love-grid">
         <canvas id="heart3d-canvas" width="200" height="200" aria-label="3D rotating heart"></canvas>
         <div class="love-copy">
-          <h1 class="love-headline">I LOVE YOU ALL! ${heartStickerSVG(34)}</h1>
+          <h1 class="love-headline">i love you all. ${heartStickerSVG(32)}</h1>
           <p class="love-wish">
-            May 2027 be filled with love, laughter, beautiful memories and answered prayers.
+            wishing you a calm, happy, loud, unforgettable 2027.
           </p>
           ${terminalHTML([
-            'LOVE_TRANSMISSION.EXE',
-            'RECIPIENT: EVERYONE',
-            'STATUS: SUCCESSFULLY SENT &lt;3',
+            'love_note.exe',
+            'to: everyone',
+            'status: sent &lt;3',
           ])}
+          <p class="signoff">— from ${SENDER_NAME}</p>
         </div>
       </div>
       `,
       'mode-love'
     );
-    setMeter(1, 'Transmission sent to everyone <3', 'heart');
-
-    // Scene 7: After 6 seconds, prompt for the loose fist bouquet!
-    later(TIMINGS.loveToBouquetPromptMs, () => {
-      setScene(
-        SCENES.ASK_BOUQUET,
-        `
-        <div class="heart-ask-row">
-          ${bouquetStickerSVG(58)}
-          <div style="text-align:left;">
-            <div class="prompt-sticker gold" style="margin-bottom:5px;">one little gift</div>
-            <h2 class="scene-quote" style="font-size:clamp(1.2rem,2.4vw,1.65rem);">
-              Hold out your hand like you’re holding something.
-            </h2>
-          </div>
-        </div>
-        `,
-        'mode-bouquet'
-      );
-      setMeter(0, 'cup your hand softly like holding flowers', 'fist');
-    });
-  }
-
-  function enterBouquet() {
-    clearTimers();
-    audio.bouquetBloom();
-    fx.confettiBurst(window.innerWidth / 2, window.innerHeight * 0.36, 36);
-    setScene(
-      SCENES.BOUQUET,
-      `
-      <div class="bouquet-row">
-        ${bouquetStickerSVG(66)}
-        <div style="text-align:left;">
-          <h2 class="scene-quote" style="font-size:clamp(1.35rem,2.8vw,2rem);">
-            These are for you. Happy 2027!
-          </h2>
-          <p class="note-scribble">move your hand around — they’ll follow you</p>
-        </div>
-      </div>
-      `,
-      'mode-bouquet'
-    );
-    setMeter(1, 'these are for you — move your hand around!', 'fist');
-
-    // Scene 8: Blow a kiss after the flowers!
-    later(TIMINGS.bouquetToKissPromptMs, () => {
-      setScene(
-        SCENES.ASK_KISS,
-        `
-        <div class="heart-ask-row">
-          ${kissStickerSVG(68)}
-          <div style="text-align:left;">
-            <div class="prompt-sticker pink" style="margin-bottom:5px;">one last thing</div>
-            <h2 class="scene-quote" style="font-size:clamp(1.25rem,2.6vw,1.8rem);">
-              Blow them a kiss!
-            </h2>
-            <p class="scene-sub">Bring one hand to your lips, then open it out toward the camera.</p>
-          </div>
-        </div>
-        `,
-        'mode-love'
-      );
-      setMeter(0, 'bring one hand up near your lips', 'kiss');
-    });
-  }
-
-  function enterKiss(originNorm) {
-    clearTimers();
-    audio.kissWhoosh();
-    const bx = originNorm ? window.innerWidth * (0.3 + (1 - originNorm.x) * 0.4) : window.innerWidth / 2;
-    const by = originNorm ? window.innerHeight * (0.18 + originNorm.y * 0.32) : window.innerHeight * 0.32;
-    fx.kissBurst(bx, by, 38);
-    cat.triggerHop(6.2);
-    setScene(
-      SCENES.KISS,
-      `
-      <div class="bouquet-row">
-        ${kissStickerSVG(82)}
-        <div style="text-align:left;">
-          <h2 class="love-headline" style="font-size:clamp(1.6rem,3.4vw,2.4rem);">
-            MWAH! Happy 2027!
-          </h2>
-          <p class="love-wish">sending you the biggest kiss for the new year.</p>
-        </div>
-      </div>
-      `,
-      'mode-love'
-    );
-    setMeter(1, 'sent with love — happy 2027!', 'kiss');
+    setMeter(1, 'love sent <3', 'heart');
   }
 
   return {
@@ -378,8 +333,6 @@ export function createSceneManager({
     enterSixSeven,
     runTransitionSequence,
     enterLove,
-    enterBouquet,
-    enterKiss,
     updateBouncePills,
     setMeter,
     getHeart3DTarget: () => (heart3dCanvas && heart3dCtx ? { canvas: heart3dCanvas, ctx: heart3dCtx } : null),

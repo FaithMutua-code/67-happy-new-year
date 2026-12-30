@@ -28,22 +28,21 @@ export const TRACKING = {
 export const CAPS = {
   fxParticles: 240,      // Hard cap on background FX particles for steady 60fps
   trailPointsPerHand: 18,
-  sparklePoints: 34,
   heartFloaters: 26,
 };
 
+export const SENDER_NAME = 'faith';
+
 export const TIMINGS = {
-  cooldownMs: 1200,
-  sixToSevenMs: 3200,
-  sevenToUnlockMs: 6400,
-  unlockToPartyMs: 9600,
-  partyToWaitMs: 16200,
-  waitToAskHeartMs: 19200,
-  loveToBouquetPromptMs: 6000,   // Prompt bouquet 6s after love scene
-  bouquetToKissPromptMs: 4200,   // Prompt blow-a-kiss ~4.2s after bouquet blooms
-  heartHoldMs: 280,              // Snappy near-instant heart hold
-  fistHoldMs: 320,               // Snappy loose-fist bloom hold
-  holdMs: 300,
+  cooldownMs: 650,
+  sixToSevenMs: 2200,
+  sevenToUnlockMs: 4300,
+  unlockToCountdownMs: 6400,
+  countdownStepMs: 780,          // crisp 3... 2... 1... right into 00:00:00
+  partyDurationMs: 4800,
+  waitDurationMs: 2100,
+  heartHoldMs: 200,              // Snappy heart trigger
+  holdMs: 200,
 };
 
 export const SCENES = {
@@ -52,12 +51,9 @@ export const SCENES = {
   SHOW_SIX: 'show_six',
   SHOW_SEVEN: 'show_seven',
   UNLOCK: 'unlock',
+  COUNTDOWN: 'countdown',
   PARTY: 'party',
   WAIT: 'wait',
   ASK_HEART: 'ask_heart',
   LOVE: 'love',
-  ASK_BOUQUET: 'ask_bouquet',
-  BOUQUET: 'bouquet',
-  ASK_KISS: 'ask_kiss',
-  KISS: 'kiss',
 };

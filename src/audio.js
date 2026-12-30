@@ -104,6 +104,40 @@ export function createAudioEngine() {
       src.start(now);
     },
 
+    countdownTick(n = 3) {
+      const f = n === 1 ? 783.99 : n === 2 ? 659.25 : 523.25;
+      tone(f, 0, 0.14, 'triangle', 0.085);
+    },
+
+    midnightChime() {
+      tone(523.25, 0, 0.55, 'triangle', 0.09);
+      tone(659.25, 0.08, 0.55, 'triangle', 0.08);
+      tone(783.99, 0.16, 0.65, 'sine', 0.085);
+      tone(1046.5, 0.24, 0.85, 'sine', 0.085);
+    },
+
+    shutterClick() {
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const len = Math.floor(c.sampleRate * 0.055);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1800;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+      src.connect(filter).connect(g).connect(c.destination);
+      src.start(now);
+    },
+
     partyFanfare() {
       const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
       chord.forEach((f, i) => tone(f, i * 0.09, 0.55, 'triangle', 0.075));
@@ -120,41 +154,8 @@ export function createAudioEngine() {
       tone(1046.5, 0.55, 0.9, 'triangle', 0.06);
     },
 
-    bouquetBloom() {
-      const notes = [587.33, 739.99, 880, 1174.66, 1479.98];
-      notes.forEach((f, i) => tone(f, i * 0.08, 0.48, 'sine', 0.075));
-    },
-
     catPurr() {
       tone(92, 0, 0.28, 'sawtooth', 0.012, 82);
-    },
-
-    kissWhoosh() {
-      // Soft breathy whoosh + cute little kiss pop + warm chime
-      const c = ensureContext();
-      if (!c) return;
-      const now = c.currentTime;
-      const len = Math.floor(c.sampleRate * 0.2);
-      const buf = c.createBuffer(1, len, c.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.6;
-      }
-      const src = c.createBufferSource();
-      src.buffer = buf;
-      const filter = c.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1600, now);
-      filter.frequency.exponentialRampToValueAtTime(600, now + 0.19);
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.055, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-      src.connect(filter).connect(g).connect(c.destination);
-      src.start(now);
-
-      tone(660, 0.02, 0.09, 'sine', 0.08, 1240);
-      tone(783.99, 0.14, 0.42, 'sine', 0.065);
-      tone(1046.5, 0.24, 0.56, 'triangle', 0.06);
     },
   };
 }

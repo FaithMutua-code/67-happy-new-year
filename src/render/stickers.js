@@ -51,56 +51,6 @@ export function heartStickerSVG(size = 52) {
   </svg>`;
 }
 
-export function kissStickerSVG(size = 64) {
-  return `
-  <svg viewBox="0 0 88 64" width="${size}" height="${size * 0.72}" class="kiss-sticker" role="img" aria-label="Blown kiss">
-    <!-- Cute lipstick kiss mark -->
-    <g transform="rotate(-10 38 34)">
-      <path d="M12 34 C18 22 29 19 36 27 C43 19 54 22 60 34 C50 32 42 35 36 33 C30 35 22 32 12 34 Z"
-        fill="#ff5cad" stroke="#0d1026" stroke-width="3.6" stroke-linejoin="round"/>
-      <path d="M14 35 C22 48 50 48 58 35 C48 37 42 36 36 37 C30 36 24 37 14 35 Z"
-        fill="#ff8fd0" stroke="#0d1026" stroke-width="3.6" stroke-linejoin="round"/>
-      <path d="M23 29 Q28 24 32 27" fill="none" stroke="#fff7e8" stroke-width="2.6" stroke-linecap="round"/>
-    </g>
-    <!-- Little floating heart popped off the kiss -->
-    <path d="M72 28 C72 28 60 21 60 13 C60 8 65 6 68 8 C70 9 71 11 72 13 C73 11 74 9 76 8 C79 6 84 8 84 13 C84 21 72 28 72 28 Z"
-      fill="#ffd45c" stroke="#0d1026" stroke-width="2.8" stroke-linejoin="round"/>
-  </svg>`;
-}
-
-export function bouquetStickerSVG(size = 68) {
-  return `
-  <svg viewBox="0 0 92 98" width="${size}" height="${size * 1.06}" class="bouquet-sticker" role="img" aria-label="Ribboned flower bouquet">
-    <!-- Scalloped kraft collar -->
-    <path d="M14 44 L30 16 Q46 8 62 16 L78 44 Z" fill="#e7d5be" stroke="#0d1026" stroke-width="3.6" stroke-linejoin="round"/>
-    <!-- Lavender tissue -->
-    <path d="M16 44 Q24 22 46 20 Q68 22 76 44 Z" fill="#d3baff" stroke="#0d1026" stroke-width="3" stroke-linejoin="round"/>
-    <!-- Eucalyptus leaves -->
-    <ellipse cx="20" cy="36" rx="9" ry="5.5" transform="rotate(-38 20 36)" fill="#6db8a0" stroke="#0d1026" stroke-width="2.8"/>
-    <ellipse cx="72" cy="36" rx="9" ry="5.5" transform="rotate(38 72 36)" fill="#6db8a0" stroke="#0d1026" stroke-width="2.8"/>
-    <!-- Tulips -->
-    <ellipse cx="32" cy="20" rx="8" ry="11" transform="rotate(-18 32 20)" fill="#c5a8ff" stroke="#0d1026" stroke-width="2.8"/>
-    <ellipse cx="60" cy="20" rx="8" ry="11" transform="rotate(18 60 20)" fill="#ff9ab8" stroke="#0d1026" stroke-width="2.8"/>
-    <ellipse cx="46" cy="16" rx="8.5" ry="12" fill="#ffd978" stroke="#0d1026" stroke-width="2.8"/>
-    <!-- Daisies -->
-    <circle cx="24" cy="35" r="8.5" fill="#fff7e8" stroke="#0d1026" stroke-width="2.6"/>
-    <circle cx="24" cy="35" r="3" fill="#ffd45c"/>
-    <circle cx="68" cy="35" r="8.5" fill="#fff7e8" stroke="#0d1026" stroke-width="2.6"/>
-    <circle cx="68" cy="35" r="3" fill="#ffd45c"/>
-    <!-- Center spiral rose -->
-    <circle cx="46" cy="32" r="13.5" fill="#ff6ca8" stroke="#0d1026" stroke-width="3.2"/>
-    <circle cx="46" cy="32" r="8" fill="#ff92c9" stroke="#a6265e" stroke-width="2"/>
-    <path d="M46 32 m -4 0 a 4 4 0 1 0 8 0 a 2.5 2.5 0 1 0 -5 0" fill="none" stroke="#a6265e" stroke-width="2" stroke-linecap="round"/>
-    <!-- Cream paper wrap -->
-    <path d="M16 44 L46 88 L76 44 Q58 52 46 46 Q34 52 16 44 Z" fill="#fff5e6" stroke="#0d1026" stroke-width="3.6" stroke-linejoin="round"/>
-    <!-- Satin ribbon bow -->
-    <path d="M46 64 C32 54 24 64 38 71 Z" fill="#4f86ff" stroke="#0d1026" stroke-width="2.8"/>
-    <path d="M46 64 C60 54 68 64 54 71 Z" fill="#4f86ff" stroke="#0d1026" stroke-width="2.8"/>
-    <path d="M42 68 L34 86 M50 68 L58 86" stroke="#4f86ff" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="46" cy="66" r="4.6" fill="#ffd45c" stroke="#0d1026" stroke-width="2.4"/>
-  </svg>`;
-}
-
 export function handIconHintSVG(mode) {
   if (mode === 'six_seven') {
     return `
@@ -121,20 +71,6 @@ export function handIconHintSVG(mode) {
       <path d="M36 37 C22 28 14 21 16 13 C18 8 27 8 36 17 C45 8 54 8 56 13 C58 21 50 28 36 37 Z" fill="none" stroke="#ff8fd0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
       <circle cx="36" cy="17" r="3" fill="#fff7e8"/>
       <circle cx="36" cy="36" r="3" fill="#ffd45c"/>
-    </svg>`;
-  }
-  if (mode === 'fist') {
-    return `
-    <svg viewBox="0 0 64 44" class="mini-hint-svg" aria-hidden="true">
-      <path d="M20 34 V20 C20 14 28 14 28 20 V22 C28 14 36 14 36 20 V22 C36 16 44 16 44 22 V30 C44 37 22 39 20 34 Z" fill="#c5a8ff" stroke="#0d1026" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M32 14 V6 M28 10 L32 6 L36 10" stroke="#ffd45c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    </svg>`;
-  }
-  if (mode === 'kiss') {
-    return `
-    <svg viewBox="0 0 76 44" class="mini-hint-svg" aria-hidden="true">
-      <path d="M16 30 Q26 18 36 26 Q42 18 52 24" fill="none" stroke="#ff8fd0" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/>
-      <path d="M60 22 C60 22 51 16 51 11 C51 7 55 6 58 8 C59 9 60 10 60 11 C61 10 62 9 63 8 C66 6 70 7 70 11 C70 16 60 22 60 22 Z" fill="#ff5cad" stroke="#0d1026" stroke-width="2.4"/>
     </svg>`;
   }
   return '';

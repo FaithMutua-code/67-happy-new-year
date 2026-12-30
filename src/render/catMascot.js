@@ -2,11 +2,11 @@ import { SCENES } from '../config.js';
 
 // Cute hand-drawn animated cat living STRICTLY around the OUTER camera frame border.
 // Walks along the top rim, sits on corners, blinks, flicks tail, peeks over top, naps below.
-// Reacts to gestures: watches hands, hops on 6-7, purrs at heart, sniffs bouquet.
+// Reacts to gestures: watches hands, hops on 6-7, purrs at the heart.
 // NEVER enters the video interior so it never covers the user's face or hands!
 export function createCatMascot(canvas, frameEl) {
   const ctx = canvas.getContext('2d');
-  const PAD_TOP = 54;
+  const PAD_TOP = 74;
   const PAD_SIDE = 54;
   const PAD_BOTTOM = 42;
 
@@ -154,7 +154,47 @@ export function createCatMascot(canvas, frameEl) {
     ctx.stroke();
   }
 
-  function drawHead(hx, hy, mood, lookX, lookY, t, earPerk) {
+  function drawPartyHat(hx, hy) {
+    ctx.save();
+    ctx.translate(hx + 2, hy - 15);
+    ctx.rotate(0.18);
+
+    // Cute tilted cone hat
+    ctx.fillStyle = '#f4cc6a';
+    ctx.strokeStyle = '#0d1026';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(10, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Stripes on hat
+    ctx.strokeStyle = '#d95d8c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.lineTo(6, -2);
+    ctx.moveTo(-3.5, -8.5);
+    ctx.lineTo(3.5, -8.5);
+    ctx.stroke();
+
+    // Fluffy pink pom-pom on top
+    ctx.fillStyle = '#f0a1c4';
+    ctx.strokeStyle = '#0d1026';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -19.5, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawHead(hx, hy, mood, lookX, lookY, t, earPerk, wearHat = false) {
     const twitch = mood === 'sniff' ? Math.sin(t * 24) * 1.8 : 0;
 
     // Ears
@@ -241,9 +281,10 @@ export function createCatMascot(canvas, frameEl) {
     ctx.stroke();
 
     drawWhiskers(hx, hy + 1, twitch);
+    if (wearHat) drawPartyHat(hx, hy);
   }
 
-  function render(scene, gestureState, handFocus, bouquetNorm, timeSec) {
+  function render(scene, gestureState, handFocus, timeSec) {
     if (!w || !h) resize();
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
@@ -273,19 +314,27 @@ export function createCatMascot(canvas, frameEl) {
       }
     }
 
+    // Party hat appears as soon as 2027 unlocks and stays on!
+    const wearHat =
+      scene === SCENES.UNLOCK ||
+      scene === SCENES.COUNTDOWN ||
+      scene === SCENES.PARTY ||
+      scene === SCENES.WAIT ||
+      scene === SCENES.ASK_HEART ||
+      scene === SCENES.LOVE;
+
     // Decide reactive mood
     let mood = mode;
-    if (scene === SCENES.LOVE || scene === SCENES.KISS || (scene === SCENES.ASK_HEART && gestureState?.meta?.forming)) {
+    if (scene === SCENES.LOVE || (scene === SCENES.ASK_HEART && gestureState?.meta?.forming)) {
       mood = 'purr';
-      if (scene === SCENES.KISS && Math.random() < 0.06) triggerHop(4.8);
-    } else if (scene === SCENES.BOUQUET || scene === SCENES.ASK_KISS || (scene === SCENES.ASK_BOUQUET && (gestureState?.meta?.bloom || 0) > 0.25)) {
-      mood = 'sniff';
     } else if (scene === SCENES.SIX_SEVEN) {
       mood = 'hop';
       if (gestureState?.meta?.justSwapped && lastReaction !== String(gestureState.meta.swaps)) {
         lastReaction = String(gestureState.meta.swaps);
         triggerHop(5.2);
       }
+    } else if (scene === SCENES.COUNTDOWN) {
+      mood = 'sit';
     } else if (scene === SCENES.PARTY || scene === SCENES.UNLOCK) {
       mood = 'hop';
       if (Math.random() < 0.03) triggerHop(4.6);
@@ -306,14 +355,6 @@ export function createCatMascot(canvas, frameEl) {
       xPos += dir * speed * dt;
       if (xPos > 0.86) { xPos = 0.86; dir = -1; }
       if (xPos < 0.14) { xPos = 0.14; dir = 1; }
-    } else if (mood === 'sniff' && bouquetNorm) {
-      // Lean/scoot along the outer rim toward the bouquet's horizontal position!
-      const targetX = Math.max(0.14, Math.min(0.86, bouquetNorm.x));
-      const dx = targetX - xPos;
-      if (Math.abs(dx) > 0.02) {
-        dir = dx > 0 ? 1 : -1;
-        xPos += Math.sign(dx) * Math.min(Math.abs(dx), dt * 0.24);
-      }
     }
 
     // Smooth eye tracking toward user's hands inside the camera frame
@@ -351,7 +392,7 @@ export function createCatMascot(canvas, frameEl) {
       ctx.fill();
       ctx.stroke();
 
-      drawHead(nx - 14, ny - 2, 'nap', 0, 0, timeSec, 0);
+      drawHead(nx - 14, ny - 2, 'nap', 0, 0, timeSec, 0, wearHat);
       if (Math.random() < 0.03) spawnDoodle(nx - 2, ny - 18, 'z');
       ctx.restore();
     } else if (mood === 'peek') {
@@ -359,7 +400,7 @@ export function createCatMascot(canvas, frameEl) {
       const bob = Math.sin(timeSec * 2.2) * 2;
       const py = rimTopY - 9 + bob;
       ctx.save();
-      drawHead(catX, py - 4, 'peek', pupilX, Math.max(0.25, pupilY), timeSec, 1);
+      drawHead(catX, py - 4, 'peek', pupilX, Math.max(0.25, pupilY), timeSec, 1, wearHat);
       // Tiny paws gripping the top border
       for (const side of [-12, 12]) {
         ctx.fillStyle = '#fff7e8';
@@ -410,7 +451,7 @@ export function createCatMascot(canvas, frameEl) {
       // Sniff leaning forward slightly!
       const leanX = mood === 'sniff' ? dir * 7 : dir * 4;
       const leanY = mood === 'sniff' ? 3 : -14;
-      drawHead(cx + leanX, baseY + leanY, mood, pupilX, pupilY, timeSec, mood === 'hop' ? 2 : 0.4);
+      drawHead(cx + leanX, baseY + leanY, mood, pupilX, pupilY, timeSec, mood === 'hop' ? 2 : 0.4, wearHat);
 
       // Reaction doodles around the cat (strictly in outer margin!)
       if (mood === 'purr' && Math.random() < 0.05) {
